@@ -41,3 +41,8 @@ export function withMessage(path: string, kind: "ok" | "error", message: string)
 export function toManilaInput(value: string | Date = new Date()) {
   return new Date(new Date(value).getTime() + 8 * 3600_000).toISOString().slice(0, 16);
 }
+
+/** Today's date (YYYY-MM-DD) in campus time. */
+export function todayManila() {
+  return toManilaInput().slice(0, 10);
+}

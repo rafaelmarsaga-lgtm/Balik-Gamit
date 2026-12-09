@@ -1,69 +1,120 @@
-import Image from "next/image";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { supabaseConfigured } from "@/lib/supabase/env";
+import { getProfile } from "@/lib/auth";
+import { formatDate } from "@/lib/utils";
+import { STATUS_LABEL, type ItemStatus } from "@/lib/types";
+import { Badge, ButtonLink, Card, EmptyState, Input, Select } from "@/components/ui";
 
-export default function Home() {
+type BoardItem = {
+  id: string;
+  code: string;
+  category: string;
+  color: string | null;
+  place_found: string;
+  found_on: string;
+  public_summary: string;
+  status: ItemStatus;
+  location: "guard_house" | "sdsd";
+};
+
+export default async function PublicBoard({ searchParams }: PageProps<"/">) {
+  const sp = await searchParams;
+  const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).trim() : "");
+  const q = str("q");
+  const category = str("category");
+  const from = str("from");
+
+  let items: BoardItem[] = [];
+  let categories: { name: string }[] = [];
+  const profile = await getProfile();
+  if (supabaseConfigured) {
+    const supabase = await createClient();
+    let query = supabase.from("public_board").select("*").order("found_on", { ascending: false }).limit(60);
+    if (category) query = query.eq("category", category);
+    if (from) query = query.gte("found_on", from);
+    if (q) {
+      const safe = q.replace(/[%,()]/g, "");
+      query = query.or(`public_summary.ilike.%${safe}%,place_found.ilike.%${safe}%,color.ilike.%${safe}%`);
+    }
+    const [{ data }, { data: cats }] = await Promise.all([
+      query,
+      supabase.from("categories").select("name").eq("is_school_id", false).order("name"),
+    ]);
+    items = (data as BoardItem[]) ?? [];
+    categories = cats ?? [];
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-6">
+      <section className="overflow-hidden rounded-3xl bg-brand-700 p-6 text-white sm:p-8">
+        <p className="text-sm font-semibold text-brand-100">Davao del Norte State College</p>
+        <h1 className="mt-1 max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Lost something on campus? <span className="text-sun-400">Balik gamit.</span>
+        </h1>
+        <p className="mt-3 max-w-xl text-brand-100">
+          Found items are kept at the <strong className="text-white">SDSD (OSDS) Office</strong>. Items turned in at the
+          guard house are sent there too. Browse what has been found, or file a report and we will notify you.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <ButtonLink href={profile ? "/lost/new" : "/signup"} className="bg-sun-400 text-brand-900 hover:bg-sun-100">
+            Report a lost item
+          </ButtonLink>
+          {!profile && (
+            <ButtonLink href="/login" variant="secondary" className="border-white/40 bg-transparent text-white hover:bg-white/10">
+              Log in
+            </ButtonLink>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section aria-labelledby="board-title">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="board-title" className="text-xl font-bold text-brand-900">Found items board</h2>
+            <p className="text-sm text-stone-600">
+              Only general details are shown. To claim, you will describe the item to SDSD staff before you see it.
+            </p>
+          </div>
         </div>
-      </main>
+        <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_170px_auto]">
+          <Input name="q" defaultValue={q} placeholder="Search: tumbler, black, library…" aria-label="Search found items" />
+          <Select name="category" defaultValue={category} aria-label="Category">
+            <option value="">All categories</option>
+            {categories.map((c) => <option key={c.name}>{c.name}</option>)}
+          </Select>
+          <Input name="from" type="date" defaultValue={from} aria-label="Found on or after" />
+          <button className="rounded-xl bg-stone-800 px-5 py-2.5 text-sm font-semibold text-white">Search</button>
+        </form>
+
+        {items.length === 0 ? (
+          <EmptyState title="No matching found items.">
+            {q || category || from ? <Link href="/" className="underline">Clear filters</Link> : "Check back later or file a lost report."}
+          </EmptyState>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((it) => (
+              <li key={it.id}>
+                <Card className="flex h-full flex-col gap-2 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="green">{it.category}</Badge>
+                    <span className="font-mono text-xs text-stone-500">{it.code}</span>
+                  </div>
+                  <p className="font-semibold leading-snug">{it.public_summary}</p>
+                  <dl className="mt-auto grid grid-cols-2 gap-1 text-xs text-stone-600">
+                    <div><dt className="inline font-semibold">Found: </dt><dd className="inline">{formatDate(it.found_on)}</dd></div>
+                    <div><dt className="inline font-semibold">Place: </dt><dd className="inline">{it.place_found}</dd></div>
+                    <div className="col-span-2">
+                      <dt className="inline font-semibold">Now at: </dt>
+                      <dd className="inline">{it.location === "sdsd" ? "SDSD (OSDS) Office" : "Guard house"} · {STATUS_LABEL[it.status]}</dd>
+                    </div>
+                  </dl>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
