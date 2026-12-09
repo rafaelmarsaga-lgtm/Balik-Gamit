@@ -36,3 +36,8 @@ export function withMessage(path: string, kind: "ok" | "error", message: string)
   const sep = path.includes("?") ? "&" : "?";
   return `${path}${sep}${kind}=${encodeURIComponent(message)}`;
 }
+
+/** Value for a datetime-local input in campus time (Asia/Manila, UTC+8). */
+export function toManilaInput(value: string | Date = new Date()) {
+  return new Date(new Date(value).getTime() + 8 * 3600_000).toISOString().slice(0, 16);
+}
