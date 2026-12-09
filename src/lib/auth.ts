@@ -1,12 +1,14 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import type { Profile, Role } from "@/lib/types";
 
 /** The signed-in user's profile, or null. Cached per request. */
 export const getProfile = cache(async (): Promise<Profile | null> => {
+  await connection(); // always render per request: pages depend on who is signed in
   if (!supabaseConfigured) return null;
   const supabase = await createClient();
   const {
