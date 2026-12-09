@@ -4,7 +4,7 @@ import { supabaseConfigured } from "@/lib/supabase/env";
 import { getProfile } from "@/lib/auth";
 import { formatDate } from "@/lib/utils";
 import { STATUS_LABEL, type ItemStatus } from "@/lib/types";
-import { Badge, ButtonLink, Card, EmptyState, Input, Select } from "@/components/ui";
+import { Badge, Card, EmptyState, Input, Select } from "@/components/ui";
 
 type BoardItem = {
   id: string;
@@ -57,13 +57,19 @@ export default async function PublicBoard({ searchParams }: PageProps<"/">) {
           guard house are sent there too. Browse what has been found, or file a report and we will notify you.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <ButtonLink href={profile ? "/lost/new" : "/signup"} className="bg-sun-400 text-brand-900 hover:bg-sun-100">
+          <Link
+            href={profile ? "/lost/new" : "/signup"}
+            className="inline-flex min-h-11 items-center rounded-xl bg-sun-400 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-sun-100"
+          >
             Report a lost item
-          </ButtonLink>
+          </Link>
           {!profile && (
-            <ButtonLink href="/login" variant="secondary" className="border-white/40 bg-transparent text-white hover:bg-white/10">
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center rounded-xl border border-white/50 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            >
               Log in
-            </ButtonLink>
+            </Link>
           )}
         </div>
       </section>

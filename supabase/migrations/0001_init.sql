@@ -168,12 +168,14 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Only an admin may change anyone's role (blocks self-promotion).
+-- auth.uid() is null only for trusted direct database access (the Supabase SQL
+-- Editor), which is how the very first admin is created.
 create or replace function public.guard_role_change()
 returns trigger
 language plpgsql security definer set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role and not public.is_admin() then
+  if new.role is distinct from old.role and auth.uid() is not null and not public.is_admin() then
     raise exception 'Only an admin can change roles';
   end if;
   if new.email is distinct from old.email then
