@@ -6,7 +6,7 @@
 IT 415 – Application Development and Emerging Technologies · BSIT 4A · First Semester, SY 2026–2027
 Team: Rafael A. Marsaga (lead, analyst, docs) · Iyashmar M. Abdullah (full-stack) · Christan Dave R. Castillo (UI/UX, testing)
 
-Live app: `https://<your-project>.vercel.app` *(update after deploying)*
+Live app: **https://balik-gamit.vercel.app**
 
 ---
 
@@ -100,7 +100,7 @@ Database: in Supabase → SQL Editor, run `supabase/migrations/0001_init.sql`, `
 | `GEMINI_API_KEY` | for AI | Server only. Without it the app still works using the rule filter |
 | `GEMINI_MODEL` | no | Defaults to `gemini-3.1-flash-lite` |
 | `ALLOWED_EMAIL_DOMAIN` | no | e.g. `dnsc.edu.ph`; restricts sign-ups and Google sign-in |
-| `NEXT_PUBLIC_SITE_URL` | yes on Vercel | Base URL for the Google sign-in redirect |
+| `NEXT_PUBLIC_SITE_URL` | no | Base URL for sign-in redirects. Leave unset on Vercel (the app uses the request's own address); never set it to localhost there |
 
 ### Scripts
 

@@ -64,7 +64,7 @@ Without a key, everything still works: items save without AI tags and matching u
 
 1. Push the code to GitHub (`main` branch). The repo must be **public** for Hobby-plan deployments from teammates' commits.
 2. <https://vercel.com/new> → import `rafaelmarsaga-lgtm/Balik-Gamit` → framework *Next.js* (auto-detected).
-3. **Environment Variables**: add every variable from `.env.local`, and set `NEXT_PUBLIC_SITE_URL=https://<your-app>.vercel.app`.
+3. **Environment Variables**: add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `GEMINI_API_KEY`. Do not copy `NEXT_PUBLIC_SITE_URL=http://localhost:3000`; without it the app uses its own address (e.g. `https://balik-gamit.vercel.app`).
 4. **Deploy**. Open the URL and log in with a demo account.
 5. Back in Supabase **URL Configuration**, add the Vercel URL (step 5.4).
 6. Put the live URL at the top of `README.md` and in the LMS submission comment.
