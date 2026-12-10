@@ -62,7 +62,11 @@ Tools used: **Claude Code** (in VS Code / Claude desktop app), **ChatGPT**
 - **Prompt:** *(part of the build request)* Implement Module 4 following our AI rules: send masked text only, never sensitive categories, rule filter first (same category, on/after lost date, 30 days, ≤15), structured JSON validated with zod, staff approve before posting or notifying, fallback when the AI is down. Re-check the current model ID and pricing.
 - **Response summary:** `src/lib/ai/` (masking, prompts, zod schemas, rule filter, Gemini client); staff "Match review" page with Confirm / Reject; the AI output is labelled "AI suggestion – staff will verify"; IDs the AI invents are discarded; a 40-case test set and `npm run ai:eval`.
 - **Evaluation:** **Partially correct.** It checked Google's docs: `gemini-3.1-flash-lite` (the model in our proposal) is still available, and a newer `gemini-3.5-flash-lite` exists at a higher price. We kept 3.1 to match the proposal's budget and made the model an environment variable. Regular users cannot read found items because of RLS, so match suggestions run when **staff** click *Find matches*, not when a student files a report.
-- **What we changed:** *(team: add the `npm run ai:eval` result here, e.g. "Top-3 accuracy 36/40 = 90%", with a screenshot.)*
+- **What we changed:** Ran the 40-case test (`npm run ai:eval`, Dec 11, 2026, `gemini-3.1-flash-lite`, free tier).
+  - **First run: 35/40 (87.5%).** All 5 misses were API errors, not wrong answers: 4 × HTTP 429 (free tier allows 15 requests/minute) and 1 × HTTP 503 (model busy). The first script counted these as AI mistakes.
+  - We asked Claude Code to space requests (~13/minute), retry on 429/503 using Google's suggested wait, and report API errors separately.
+  - **Second run: 40/40 top-3 and 40/40 top-1 (100%)**, 0 API errors (target ≥ 80%).
+  - Limitation: the test set is made up by us and each case has only 2–6 candidates in its category; the pilot with real descriptions is the real measure. *(Team: add a screenshot of the run.)*
 
 ## Record 5: Debugging the personal-data mask
 
