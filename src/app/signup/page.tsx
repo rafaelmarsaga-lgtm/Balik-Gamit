@@ -5,6 +5,7 @@ import { getProfile } from "@/lib/auth";
 import { signUp } from "@/app/auth/actions";
 import { Card, ConsentNotice, Input, Label } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { PasswordInput } from "@/components/password-input";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -29,7 +30,7 @@ export default async function SignupPage() {
           </div>
           <div>
             <Label htmlFor="password" hint="(at least 8 characters)">Password</Label>
-            <Input id="password" name="password" type="password" minLength={8} autoComplete="new-password" required />
+            <PasswordInput id="password" name="password" minLength={8} autoComplete="new-password" required />
           </div>
           <ConsentNotice />
           <SubmitButton className="w-full" pendingText="Creating account…">Sign up</SubmitButton>

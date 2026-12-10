@@ -5,6 +5,7 @@ import { getProfile } from "@/lib/auth";
 import { logIn, logInWithGoogle } from "@/app/auth/actions";
 import { Card, Input, Label } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { PasswordInput } from "@/components/password-input";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -30,7 +31,7 @@ export default async function LoginPage() {
           </div>
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" autoComplete="current-password" required />
+            <PasswordInput id="password" name="password" autoComplete="current-password" required />
           </div>
           <SubmitButton className="w-full" pendingText="Logging in…">Log in</SubmitButton>
         </form>
