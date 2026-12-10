@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
+import { sortCategories } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL, type Category, type Profile, type Role } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
@@ -19,7 +20,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (query) usersQuery = usersQuery.or(`email.ilike.%${query.replace(/[%,()]/g, "")}%,full_name.ilike.%${query.replace(/[%,()]/g, "")}%`);
   const [{ data: users }, { data: categories }, { data: settings }] = await Promise.all([
     usersQuery,
-    supabase.from("categories").select("*").order("name"),
+    supabase.from("categories").select("*"),
     supabase.from("settings").select("*").eq("id", 1).single(),
   ]);
 
@@ -66,7 +67,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           student-number auto-notify and never appear on the public board.
         </p>
         <ul className="divide-y divide-stone-100">
-          {(categories as Category[] | null)?.map((c) => (
+          {sortCategories((categories as Category[]) ?? []).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
               <form action={saveCategory} className="flex flex-1 flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={c.id} />
@@ -81,7 +82,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </form>
               <form action={deleteCategory}>
                 <input type="hidden" name="id" value={c.id} />
-                <SubmitButton variant="ghost" pendingText="…" confirmText={`Delete the category "${c.name}"?`}>
+                <SubmitButton variant="ghost" pendingText="…" confirm={{ title: `Delete "${c.name}"?`, message: "Categories that are already used by items or reports cannot be deleted.", confirmLabel: "Delete category", tone: "danger" }}>
                   Delete
                 </SubmitButton>
               </form>

@@ -90,7 +90,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
             const cat = cats.get(it.category_id);
             return (
               <li key={it.id}>
-                <Card className="flex h-full flex-col gap-2 p-4">
+                <Card interactive className="flex h-full flex-col gap-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <Link href={`/staff/items/${it.id}`} className="min-w-0 hover:underline">
                       <p className="font-mono text-xs text-stone-500">{it.code} · {cat?.name}</p>

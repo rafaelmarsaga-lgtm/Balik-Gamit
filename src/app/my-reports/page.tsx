@@ -115,7 +115,7 @@ export default async function MyReportsPage() {
                     )}
                     <form action={deleteLostReport}>
                       <input type="hidden" name="id" value={r.id} />
-                      <SubmitButton variant="ghost" className="text-red-700" pendingText="…" confirmText="Delete this report?">
+                      <SubmitButton variant="ghost" className="text-red-700" pendingText="…" confirm={{ title: "Delete this report?", message: "SDSD staff will no longer match found items to it. This cannot be undone.", confirmLabel: "Delete report", tone: "danger" }}>
                         Delete
                       </SubmitButton>
                     </form>

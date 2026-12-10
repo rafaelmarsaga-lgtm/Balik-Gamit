@@ -1,7 +1,8 @@
 import type { Category } from "@/lib/types";
 import { toManilaInput } from "@/lib/utils";
-import { FieldRow, Input, Label, Select, Textarea } from "./ui";
+import { FieldRow, Input, Label, Textarea } from "./ui";
 import { PhotoInput } from "./photo-input";
+import { CategoryField } from "./category-field";
 
 /** Shared fields for logging a found item (guard quick-log and SDSD log). */
 export function FoundItemFields({
@@ -16,21 +17,7 @@ export function FoundItemFields({
   const now = toManilaInput();
   return (
     <div className="space-y-4">
-      <FieldRow>
-        <div>
-          <Label htmlFor="category_id">What is it? · Unsa ni?</Label>
-          <Select id="category_id" name="category_id" required defaultValue="">
-            <option value="" disabled>Choose a category</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="student_number" hint="(school IDs only)">Student number on the ID</Label>
-          <Input id="student_number" name="student_number" placeholder="e.g. 2023-01234" />
-        </div>
-      </FieldRow>
+      <CategoryField categories={categories} />
       <div>
         <Label htmlFor="description">Description · Paghulagway</Label>
         <Textarea

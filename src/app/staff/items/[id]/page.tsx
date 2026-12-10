@@ -11,6 +11,7 @@ import { AiLabel, Badge, Card, FieldRow, Input, Label, Select, Textarea } from "
 import { SubmitButton } from "@/components/submit-button";
 import { ItemStatusBadge } from "@/components/status-badge";
 import { ClaimSection } from "./claim-section";
+import { CategoryField } from "@/components/category-field";
 import { deleteFoundItem, runAiTag, updateFoundItem } from "../../actions";
 
 export const metadata: Metadata = { title: "Found item" };
@@ -63,13 +64,13 @@ export default async function FoundItemPage({ params }: PageProps<"/staff/items/
           <h2 className="mb-3 text-lg font-bold">Item record</h2>
           <form action={updateFoundItem} className="space-y-4">
             <input type="hidden" name="id" value={item.id} />
+            <CategoryField
+              categories={categories}
+              label="Category"
+              defaultCategoryId={item.category_id}
+              defaultStudentNumber={item.student_number}
+            />
             <FieldRow>
-              <div>
-                <Label htmlFor="category_id">Category</Label>
-                <Select id="category_id" name="category_id" defaultValue={item.category_id}>
-                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-              </div>
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select id="status" name="status" defaultValue={item.status} disabled={item.status === "released"}>
@@ -78,6 +79,13 @@ export default async function FoundItemPage({ params }: PageProps<"/staff/items/
                   ))}
                 </Select>
                 {item.status === "released" && <input type="hidden" name="status" value="released" />}
+              </div>
+              <div>
+                <Label htmlFor="location">Current location</Label>
+                <Select id="location" name="location" defaultValue={item.location}>
+                  <option value="guard_house">Guard house</option>
+                  <option value="sdsd">SDSD office</option>
+                </Select>
               </div>
             </FieldRow>
             <div>
@@ -106,19 +114,6 @@ export default async function FoundItemPage({ params }: PageProps<"/staff/items/
               <div>
                 <Label htmlFor="found_at">When found</Label>
                 <Input id="found_at" name="found_at" type="datetime-local" defaultValue={foundLocal} />
-              </div>
-            </FieldRow>
-            <FieldRow>
-              <div>
-                <Label htmlFor="location">Current location</Label>
-                <Select id="location" name="location" defaultValue={item.location}>
-                  <option value="guard_house">Guard house</option>
-                  <option value="sdsd">SDSD office</option>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="student_number" hint="(school IDs)">Student number</Label>
-                <Input id="student_number" name="student_number" defaultValue={item.student_number ?? ""} />
               </div>
             </FieldRow>
             <div>
@@ -203,7 +198,7 @@ export default async function FoundItemPage({ params }: PageProps<"/staff/items/
       {staff.role === "admin" || item.status !== "released" ? (
         <form action={deleteFoundItem} className="border-t border-stone-200 pt-4">
           <input type="hidden" name="id" value={item.id} />
-          <SubmitButton variant="ghost" className="text-red-700" pendingText="Deleting…" confirmText={`Delete ${item.code} permanently? This also deletes its history and matches.`}>
+          <SubmitButton variant="ghost" className="text-red-700" pendingText="Deleting…" confirm={{ title: `Delete ${item.code}?`, message: "This permanently deletes the record, its status history and its match suggestions.", confirmLabel: "Delete record", tone: "danger" }}>
             Delete this record
           </SubmitButton>
         </form>

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Reports" };
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <Card className="p-4">
-      <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">{label}</p>
+      <p className="text-sm font-semibold text-brand-900/60">{label}</p>
       <p className="mt-1 text-3xl font-extrabold text-brand-900 tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
     </Card>
@@ -127,7 +127,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             {m.pastHolding.map((i) => (
               <li key={i.id}>
                 <Link href={`/staff/items/${i.id}`}>
-                  <Card className="p-3 hover:border-brand-500">
+                  <Card interactive className="p-3">
                     <p className="font-mono text-xs text-stone-500">{i.code} · {i.category}</p>
                     <p className="truncate font-semibold">{i.description}</p>
                     <p className="text-xs text-red-700">Found {formatDate(i.found_at)} · {i.days} days ago</p>

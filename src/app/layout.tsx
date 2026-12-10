@@ -27,15 +27,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Supabase is not configured. Copy <code>.env.example</code> to <code>.env.local</code> and add your keys.
           </div>
         )}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-          <Suspense>
-            <Flash />
-          </Suspense>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
           {children}
         </main>
-        <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-500">
+        <footer className="border-t border-brand-900/10 py-6 text-center text-xs text-brand-900/50">
           BalikGamit · Institute of Computing, Davao del Norte State College · IT 415 Final Project
         </footer>
+        <Suspense>
+          <Flash />
+        </Suspense>
       </body>
     </html>
   );

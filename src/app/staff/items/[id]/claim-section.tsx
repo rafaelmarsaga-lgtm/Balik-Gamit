@@ -98,7 +98,7 @@ export async function ClaimSection({ item }: { item: FoundItem; staffId: string 
           <Label htmlFor="proof_notes" hint="(optional)">Proof of ownership / notes</Label>
           <Input id="proof_notes" name="proof_notes" placeholder="e.g. unlocked the phone in front of staff" />
         </div>
-        <SubmitButton pendingText="Recording release…" confirmText="Release this item and save the release record?">
+        <SubmitButton pendingText="Recording release…" confirm={{ title: `Release ${item.code}?`, message: "The release record (claimant, description, ID check, your name and the time) is saved and cannot be edited later.", confirmLabel: "Release item" }}>
           Verify &amp; release item
         </SubmitButton>
       </form>
