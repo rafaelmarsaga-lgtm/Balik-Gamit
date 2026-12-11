@@ -89,7 +89,7 @@ cp .env.example .env.local      # then fill in the values below
 npm run dev                     # http://localhost:3000
 ```
 
-Database: in Supabase → SQL Editor, run `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_grants.sql`, `supabase/migrations/0003_report_status_and_notification_guard.sql`, then `supabase/seed.sql`.
+Database: in Supabase → SQL Editor, run `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_grants.sql`, `supabase/migrations/0003_report_status_and_notification_guard.sql`, `supabase/migrations/0004_close_matched_report.sql`, then `supabase/seed.sql`.
 
 ### Environment variables
 

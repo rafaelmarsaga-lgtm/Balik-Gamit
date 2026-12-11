@@ -7,7 +7,7 @@ Follow these steps in order. Total time: about 45 minutes. Steps marked **(optio
 ## 1. Supabase project (10 min)
 
 1. Go to <https://supabase.com> → **New project**. Name: `balikgamit`, region: **Southeast Asia (Singapore)**. Save the database password somewhere safe.
-2. When it is ready, open **SQL Editor → New query**. Paste all of `supabase/migrations/0001_init.sql` and click **Run**. It should say *Success*. Then do the same with `supabase/migrations/0002_grants.sql` and `supabase/migrations/0003_report_status_and_notification_guard.sql`.
+2. When it is ready, open **SQL Editor → New query**. Paste all of `supabase/migrations/0001_init.sql` and click **Run**. It should say *Success*. Then do the same with `supabase/migrations/0002_grants.sql`, `supabase/migrations/0003_report_status_and_notification_guard.sql` and `supabase/migrations/0004_close_matched_report.sql`.
 3. New query again: paste `supabase/seed.sql` → **Run**. (Adds categories, the 90-day holding period and 4 made-up sample items.)
 4. **Authentication → Sign In / Providers → Email**: for the demo, turn **off** "Confirm email" so test accounts can log in right away. (Turn it back on for a real pilot.)
 5. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** (or the legacy `anon` key).
