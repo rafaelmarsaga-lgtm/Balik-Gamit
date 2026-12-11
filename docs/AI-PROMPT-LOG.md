@@ -5,7 +5,7 @@ Tools used: **Claude Code** (in VS Code / Claude desktop app), **ChatGPT**
 
 > Guideline (Section V): at least 6 prompt records across the project, with at least one from each phase:
 > scaffolding · frontend · backend/database · debugging/refactoring. The guidelines also require **ChatGPT**,
-> so records 7–8 must be done by the team in ChatGPT.
+> so records 7–8 were done by the team in ChatGPT (screenshots in the final PDF).
 >
 > **Team: review every record and rewrite the evaluation in your own words before submitting.**
 > Records 1–6 describe what actually happened in our Claude Code session on Dec 9, 2026.
@@ -18,8 +18,8 @@ Tools used: **Claude Code** (in VS Code / Claude desktop app), **ChatGPT**
 | 4 | Backend + AI integration | Claude Code | Partially correct |
 | 5 | Debugging | Claude Code | Correct |
 | 6 | Debugging / refactoring | Claude Code | Correct |
-| 7 | (team fills in) | ChatGPT | |
-| 8 | (team fills in) | ChatGPT | |
+| 7 | Frontend (Bisaya labels) | ChatGPT | Correct, one change adopted |
+| 8 | Backend / database security review | ChatGPT | Partially correct |
 
 ---
 
@@ -90,22 +90,58 @@ Tools used: **Claude Code** (in VS Code / Claude desktop app), **ChatGPT**
 
 ---
 
-## Record 7: (ChatGPT, to be done by the team)
+## Record 7: Reviewing the Bisaya form labels
 
-- **Phase:** *(suggested: frontend or documentation)*
+- **Phase:** Frontend
 - **Tool:** ChatGPT
-- **Purpose:** *(e.g. improve the Bisaya labels on the forms so they sound natural to DNSC students)*
-- **Prompt:** *(paste the exact prompt)*
-- **Response summary:**
-- **Evaluation:** correct / partially correct / incorrect, and why
-- **What we changed before using it:**
-
-## Record 8: (ChatGPT, to be done by the team)
-
-- **Phase:** *(suggested: backend/database review)*
-- **Tool:** ChatGPT
-- **Purpose:** *(e.g. ask ChatGPT to review our RLS policies in `0001_init.sql` for a way a student could read another student's lost report)*
+- **Purpose:** Check that the Bisaya (Cebuano) half of each bilingual label sounds natural to DNSC students and guards, not machine-translated.
 - **Prompt:**
-- **Response summary:**
-- **Evaluation:**
-- **What we changed before using it:**
+
+  ```text
+  I'm building a lost-and-found web app for Davao del Norte State College (DNSC) in Tagum City, Philippines. Students and campus guards use it on their phones. Each form label shows English first, then Bisaya (Cebuano) after a "·". These are the current Bisaya parts:
+
+  - "What is it? · Unsa ni?"
+  - "Describe it · Ihulagway"
+  - "Description · Paghulagway"
+  - "Where found · Asa nakit-an"
+  - "Finder · Ang nakakita"
+  - "What did you lose? · Unsa ang nawala?"
+  - "Where did you lose it? · Asa nawala?"
+  - "Log item · I-log"
+  - "File report · I-submit"
+  - Guard page subtitle: "I-log ang gamit nga gihatag."
+  - Login page: "Sulod gamit ang imong DNSC account."
+
+  For each one:
+  1. Is the Bisaya natural for a college student in Davao del Norte, or does it sound too formal, too literal, or wrong?
+  2. Suggest a better version if needed, keeping it short enough for a button or a form label on a phone.
+  3. Explain briefly why.
+
+  Also tell me if any two labels should use the same word for consistency (for example "Ihulagway" vs "Paghulagway").
+  ```
+- **Response summary:** Said the labels were already natural and recommended keeping almost all of them. It explained that *Ihulagway* (verb, "describe it") and *Paghulagway* (noun, "description") should stay different because they have different grammatical jobs, and that English-Bisaya mixes like *I-log* and *I-submit* are normal for students. Its one definite change: the guard subtitle *"I-log ang gamit nga gihatag"* → **"I-log ang butang nga gitugyan"**, because *butang* is clearer for a lost object and *gitugyan* means "handed over / entrusted". Smaller ideas: add "?" to *Asa nakit-an*, and use *Ngalan sa nakakita* if the Finder field asks for a name. It also advised having DNSC students and a guard review the labels.
+- **Evaluation:** **Correct**, but mostly a confirmation. Two of its smaller suggestions did not fit our UI: "Finder · Ang nakakita" is the heading of a group that already has separate Name / Contact no. / Course fields, so *Ngalan sa nakakita* would be wrong there; and "Where found" is not phrased as a question in English, so adding "?" only to the Bisaya half would be inconsistent.
+- **What we changed before using it:** Applied only the guard subtitle change (`src/app/guard/page.tsx`). Everything else stays.
+
+## Record 8: Security review of the RLS policies
+
+- **Phase:** Backend / database
+- **Tool:** ChatGPT
+- **Purpose:** Get a second opinion on our Row Level Security: can a student read or change another student's data, or do something they shouldn't with their own rows?
+- **Prompt:** Pasted the `my_role()` / `is_staff()` functions, the `lost_reports` table, and every `lost_reports`, `matches` and `notifications` policy from `supabase/migrations/0001_init.sql`, then asked: *"1. Can a student read, change, or delete another student's lost report, match, or notification? 2. Can a student do anything with their OWN rows that they shouldn't be allowed to (for example, changing a column only staff should control)? 3. Are there any risks with the security definer functions? List each problem with severity and a fixed SQL policy."*
+- **Response summary:** Found **no cross-student access**: lost reports, matches and notifications are all limited to their owner (or staff). It then listed problems inside a student's *own* rows, with SQL fixes: (1) a student can change their own report's `status` (rated High); (2) a student can edit the text of their own notifications, not just mark them read (High); (3) the security-definer functions should use `search_path = ''`; (4) revoke `EXECUTE` on the functions from `anon`; (5) make sure students cannot change `profiles.role` (Critical *if* allowed); (6) make sure RLS is enabled; (7) guards are not treated as staff.
+- **Evaluation:** **Partially correct.** We checked every point against our real migration:
+
+  | ChatGPT point | Our check | Verdict |
+  |---|---|---|
+  | No cross-student access | Matches our policies and the access checks we ran with two accounts | Correct |
+  | Student can change own report status | True: a student could set their own report to *matched* or *resolved* without staff. Impact is limited to their own report, so we rate it Medium, not High | **Real, fixed** |
+  | Student can rewrite own notification text | True: `0002_grants.sql` grants UPDATE on all columns. Only affects what that student sees, so Low | **Real, fixed** |
+  | Its lost-report trigger | Would block **all** status changes by students, which breaks our "Close report" button. Its INSERT policy also duplicated what a trigger can do | Wrong for our app; we wrote our own |
+  | Its notification trigger (`read_at` column) | Our column is `read`, and a column-level GRANT is simpler than a trigger | Replaced with a GRANT |
+  | `profiles.role` self-promotion | Already blocked by our `guard_role_change` trigger (only admins change roles) | Already handled |
+  | RLS enabled | `enable row level security` is on every table in 0001 | Already handled |
+  | `search_path = public` | Valid hardening, but users can't create objects through the Supabase API, so not exploitable | Noted, not changed |
+  | Revoke EXECUTE from anon | We grant it on purpose (0002); for anon `is_staff()` just returns false | Not needed |
+  | Guards not staff | Intended: guards only log items (project handoff, roles) | By design |
+- **What we changed before using it:** Wrote `supabase/migrations/0003_report_status_and_notification_guard.sql`: a trigger that lets a student only **close** their own open report (new reports always start *open*; staff are unrestricted), and a column-level grant so users can only update the `read` column of notifications. Ran it in Supabase, then tested it in the SQL Editor as the student account (each test inside `begin … rollback`, so no data changed): setting their own report to *matched* failed with "Only SDSD staff can change a report's status"; changing a notification's title failed with "permission denied for table notifications"; marking their 4 notifications read still worked. Screenshots are in the final PDF.

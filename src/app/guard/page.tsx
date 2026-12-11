@@ -28,7 +28,7 @@ export default async function GuardPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
       <section>
-        <PageHeader title="Quick log" subtitle="Log a turned-in item at the guard house. I-log ang gamit nga gihatag." />
+        <PageHeader title="Quick log" subtitle="Log a turned-in item at the guard house. I-log ang butang nga gitugyan." />
         <Card>
           <form action={guardLogItem} className="space-y-4">
             <FoundItemFields categories={categories} userId={guard.id} />
