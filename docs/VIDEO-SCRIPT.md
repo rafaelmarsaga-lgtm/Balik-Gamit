@@ -22,7 +22,7 @@ Prepare beforehand: four logged-in browser profiles (admin, staff, guard, studen
 ## Closing (Rafael, 30 s)
 
 - AI-assisted development: we used Claude Code and ChatGPT; show `docs/AI-PROMPT-LOG.md` with one example where we corrected the AI (the masking bug, Record 5).
-- Next steps: 2-week pilot at SDSD and the guard house; measure the success metrics.
+- Future work: piloting the app at SDSD and the guard house would be a good next step (measure the success metrics with real items), but it is not required for this project, so we are not doing it.
 
 ## Submission checklist (Week 17)
 

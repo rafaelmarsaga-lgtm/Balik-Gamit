@@ -49,7 +49,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
     <div className="space-y-6">
       <PageHeader
         title="Reports"
-        subtitle="Return rates and the pilot's success metrics."
+        subtitle="Return rates and the success metrics from our proposal."
         action={<ButtonLink href={`/reports/export${qs ? `?${qs}` : ""}`} variant="secondary" prefetch={false}>Download CSV</ButtonLink>}
       />
       <form className="flex flex-wrap items-end gap-2">

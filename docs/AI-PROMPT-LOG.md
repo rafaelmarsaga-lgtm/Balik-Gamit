@@ -66,7 +66,7 @@ Tools used: **Claude Code** (in VS Code / Claude desktop app), **ChatGPT**
   - **First run: 35/40 (87.5%).** All 5 misses were API errors, not wrong answers: 4 × HTTP 429 (free tier allows 15 requests/minute) and 1 × HTTP 503 (model busy). The first script counted these as AI mistakes.
   - We asked Claude Code to space requests (~13/minute), retry on 429/503 using Google's suggested wait, and report API errors separately.
   - **Second run: 40/40 top-3 and 40/40 top-1 (100%)**, 0 API errors (target ≥ 80%).
-  - Limitation: the test set is made up by us and each case has only 2–6 candidates in its category; the pilot with real descriptions is the real measure. *(Team: add a screenshot of the run.)*
+  - Limitation: the test set is made up by us and each case has only 2–6 candidates in its category; testing with real descriptions (for example in a future pilot, which is recommended but outside this project's scope) would be the stronger measure. A screenshot of the run is in the final PDF.
 
 ## Record 5: Debugging the personal-data mask
 
